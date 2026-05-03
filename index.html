@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ECE Professional Portfolio</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
+    <style>
+        /* --- ECE THEME VARIABLES --- */
+        :root {
+            --neon-blue: #00f3ff;   /* Signal/Data */
+            --neon-amber: #ffbd00;  /* Copper/Voltage */
+            --bg-dark: #050508;     /* Deep Space */
+            --glass-bg: rgba(10, 15, 30, 0.65);
+            --border-color: rgba(0, 243, 255, 0.2);
+            --text-main: #e0f7fa;
+            --text-muted: #8ca0b0;
+            --font-tech: 'Orbitron', sans-serif; /* For Headers */
+            --font-body: 'Rajdhani', sans-serif; /* For Body text */
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: var(--font-body);
+            overflow-x: hidden;
+            perspective: 1200px;
+        }
+
+        /* --- 3D WAVE CANVAS BACKGROUND --- */
+        #waveCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: linear-gradient(to bottom, #020203, #0a0a12);
+        }
+
+        /* --- NAVIGATION --- */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 20px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(5, 5, 8, 0.85);
+            backdrop-filter: blur(15px);
+            border-bottom: 1px solid var(--border-color);
+            z-index: 1000;
+        }
+
+        .logo {
+            font-family: var(--font-tech);
+            font-size: 1.8rem;
+            color: var(--neon-blue);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .logo span { color: var(--neon-amber); }
+
+        .nav-links a {
+            color: var(--text-main);
+            text-decoration: none;
+            margin-left: 30px;
+            font-size: 1.1rem;
+            font-weight: 500;
+            position: relative;
+            transition: 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .nav-links a:hover { color: var(--neon-blue); }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px; left: 0; width: 0%; height: 2px;
+            background: var(--neon-amber);
+            transition: 0.3s;
+        }
+        
+        .nav-links a:hover::after { width: 100%; }
+
+        /* --- SECTIONS --- */
+        section {
+            min-height: 100vh;
+            padding: 100px 10%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 80px;
+        }
+
+        .section-title {
+            font-family: var(--font-tech);
+            font-size: 3rem;
+            background: linear-gradient(90deg, var(--neon-blue), #fff, var(--neon-amber));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-transform: uppercase;
+            display: inline-block;
+            position: relative;
+        }
+
+        .section-title::after {
+            content: '';
+            display: block;
+            width: 60px;
+            height: 4px;
+            background: var(--neon-amber);
+            margin: 10px auto 0;
+            border-radius: 2px;
+            box-shadow: 0 0 10px var(--neon-amber);
+        }
+
+        /* --- HOME SECTION (UPDATED LAYOUT) --- */
+        .home {
+            display: flex;
+            flex-direction: column; /* Stack vertically */
+            align-items: center;    /* Center horizontally */
+            justify-content: center;
+            text-align: center;     /* Center text */
+            padding-top: 150px;     /* Extra padding for fixed nav */
+        }
+
+        .home-img {
+            margin-bottom: 40px; /* Space between image and text */
+            perspective: 1000px;
+            z-index: 2;
+        }
+
+        .hex-border {
+            width: 300px;      /* Slightly smaller for centered layout */
+            height: 360px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.1s ease-out;
+            margin: 0 auto;
+        }
+
+        .hex-content {
+            width: 100%;
+            height: 100%;
+            background: var(--glass-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0 30px rgba(0,0,0,0.5);
+            background-image: radial-gradient(var(--border-color) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        .hex-content img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.9;
+            mix-blend-mode: luminosity;
+            transition: 0.5s;
+        }
+
+        .hex-content:hover img {
+            mix-blend-mode: normal;
+            transform: scale(1.05);
+        }
+
+        /* Decorative "Chip" elements */
+        .chip {
+            position: absolute;
+            background: var(--neon-amber);
+            box-shadow: 0 0 10px var(--neon-amber);
+        }
+        .c1 { top: 20px; left: -5px; width: 8px; height: 30px; }
+        .c2 { bottom: 30px; right: -5px; width: 8px; height: 50px; }
+        .c3 { top: -5px; right: 30px; width: 40px; height: 8px; }
+
+        .home-text {
+            z-index: 10;
+            max-width: 800px;
+        }
+
+        .home-text h2 {
+            font-size: 1.8rem;
+            color: var(--neon-amber);
+            margin-bottom: 15px;
+            font-family: var(--font-tech);
+        }
+
+        .home-text h1 {
+            font-size: 4rem;
+            line-height: 1;
+            margin-bottom: 25px;
+            font-family: var(--font-tech);
+            text-shadow: 0 0 20px rgba(0, 243, 255, 0.3);
+        }
+
+        .home-text p {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            margin-bottom: 40px;
+            /* Center alignment specifics */
+            margin-left: auto;
+            margin-right: auto;
+            border-left: none; /* Remove side border for centered look */
+            border-bottom: 2px solid var(--neon-blue); /* Add bottom border instead */
+            padding-bottom: 20px;
+            display: inline-block;
+        }
+
+        /* Circuit Button */
+        .btn {
+            display: inline-block;
+            padding: 15px 40px;
+            background: transparent;
+            color: var(--neon-blue);
+            border: 2px solid var(--neon-blue);
+            font-family: var(--font-tech);
+            font-weight: bold;
+            text-decoration: none;
+            position: relative;
+            overflow: hidden;
+            transition: 0.4s;
+            clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+        }
+
+        .btn:hover {
+            background: var(--neon-blue);
+            color: #000;
+            box-shadow: 0 0 30px var(--neon-blue);
+        }
+
+        .socials {
+            margin-top: 30px;
+            display: flex;
+            gap: 20px;
+            justify-content: center; /* Center icons */
+        }
+
+        .social-icon {
+            width: 50px; height: 50px;
+            border: 1px solid var(--text-muted);
+            border-radius: 50%;
+            display: flex; 
+            align-items: center; justify-content: center;
+            color: var(--text-main);
+            text-decoration: none;
+            transition: 0.4s;
+            font-size: 1.2rem;
+        }
+
+        .social-icon:hover {
+            border-color: var(--neon-amber);
+            color: var(--neon-amber);
+            transform: translateY(-5px);
+            box-shadow: 0 0 15px var(--neon-amber);
+        }
+
+        /* --- ABOUT --- */
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 50px;
+        }
+
+        .about-text {
+            background: var(--glass-bg);
+            padding: 40px;
+            border-radius: 15px;
+            border-left: 5px solid var(--neon-amber);
+            font-size: 1.2rem;
+            line-height: 1.8;
+            backdrop-filter: blur(10px);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .stat-card {
+            background: rgba(0, 243, 255, 0.05);
+            border: 1px solid var(--border-color);
+            padding: 30px;
+            text-align: center;
+            border-radius: 10px;
+            transition: 0.4s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-10px);
+            background: rgba(0, 243, 255, 0.1);
+            border-color: var(--neon-blue);
+        }
+
+        .stat-num {
+            font-family: var(--font-tech);
+            font-size: 3.5rem;
+            color: var(--neon-blue);
+            display: block;
+        }
+
+        /* --- SKILLS --- */
+        .skills-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+        }
+
+        .skill-box {
+            background: var(--glass-bg);
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.05);
+            transition: 0.4s;
+            position: relative;
+        }
+
+        .skill-box:hover {
+            transform: scale(1.05);
+            border-color: var(--neon-amber);
+            box-shadow: 0 10px 40px rgba(255, 189, 0, 0.1);
+            z-index: 5;
+        }
+
+        .skill-icon {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, var(--neon-blue), var(--neon-amber));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .skill-box h3 { margin-bottom: 10px; font-family: var(--font-tech); letter-spacing: 1px; }
+        .skill-box p { color: var(--text-muted); font-size: 0.95rem; margin-bottom: 20px; }
+
+        .read-more {
+            background: transparent;
+            color: var(--neon-blue);
+            border: 1px solid var(--neon-blue);
+            padding: 8px 16px;
+            cursor: pointer;
+            transition: 0.3s;
+            font-family: var(--font-tech);
+            font-size: 0.8rem;
+        }
+        
+        .read-more:hover { background: var(--neon-blue); color: #000; }
+
+        /* --- PROJECTS --- */
+        .project-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 40px;
+        }
+
+        .project-card {
+            background: var(--glass-bg);
+            border-radius: 15px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            transition: 0.5s;
+            transform-style: preserve-3d;
+        }
+
+        .project-card:hover {
+            transform: translateY(-15px) rotateX(5deg);
+            border-color: var(--neon-blue);
+            box-shadow: 0 15px 50px rgba(0, 243, 255, 0.15);
+        }
+
+        .p-img {
+            height: 200px;
+            width: 100%;
+            background: #111;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .p-img img {
+            width: 100%; height: 100%; object-fit: cover;
+            transition: 0.5s;
+        }
+        
+        .project-card:hover .p-img img { transform: scale(1.1); }
+
+        .p-info { padding: 25px; }
+        .p-info h3 { color: var(--text-main); margin-bottom: 10px; font-family: var(--font-tech); }
+        .p-info p { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 20px; }
+
+        /* --- CONTACT --- */
+        .contact-wrapper {
+            display: flex;
+            gap: 50px;
+            background: var(--glass-bg);
+            padding: 50px;
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+            backdrop-filter: blur(20px);
+        }
+
+        .contact-details { flex: 1; }
+        .c-item { display: flex; align-items: center; margin-bottom: 30px; }
+        .c-item i {
+            font-size: 2rem;
+            color: var(--neon-amber);
+            margin-right: 20px;
+            width: 50px; text-align: center;
+        }
+
+        .contact-form { flex: 1.5; }
+        .form-group { margin-bottom: 20px; }
+        
+        .form-control {
+            width: 100%;
+            padding: 15px;
+            background: rgba(0,0,0,0.3);
+            border: 1px solid #333;
+            color: var(--text-main);
+            font-family: var(--font-body);
+            font-size: 1rem;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .form-control:focus {
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.2);
+        }
+
+        /* --- FOOTER --- */
+        footer {
+            padding: 40px;
+            text-align: center;
+            border-top: 1px solid #222;
+            color: #666;
+            font-family: var(--font-tech);
+            font-size: 0.9rem;
+            background: #020203;
+        }
+
+        /* --- ANIMATIONS --- */
+        .hidden { opacity: 0; transform: translateY(50px); transition: 1s all ease; }
+        .show { opacity: 1; transform: translateY(0); }
+
+        @media (max-width: 900px) {
+            .home-text h1 { font-size: 3rem; }
+            .hex-border { width: 250px; height: 300px; }
+            .about-grid, .contact-wrapper { grid-template-columns: 1fr; flex-direction: column; }
+            .section-title { font-size: 2.2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="waveCanvas"></canvas>
+
+    <nav>
+        <div class="logo">ELE<span>CTRO</span></div>
+        <div class="nav-links">
+            <a href="#home">Home</a>
+            <a href="#about">About</a>
+            <a href="#skills">Skills</a>
+            <a href="#projects">Projects</a>
+            <a href="#contact">Contact</a>
+        </div>
+    </nav>
+
+    <section id="home" class="home">
+        <div class="home-img">
+            <div class="hex-border" id="tiltCard">
+                <div class="chip c1"></div>
+                <div class="chip c2"></div>
+                <div class="chip c3"></div>
+                <div class="hex-content">
+                    <img src="https://images.unsplash.com/photo-1553484771-371a605b060b?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="ECE Student">
+                </div>
+            </div>
+        </div>
+
+        <div class="home-text">
+            <h2>Hello, I'm</h2>
+            <h1>FirstName LastName</h1>
+            <p>Electronics & Communication Engineer specialized in VLSI Design, Embedded Systems, and Signal Processing. Designing the hardware that powers the future.</p>
+            
+            <a href="#" class="btn">Download Resume <i class="fas fa-microchip"></i></a>
+            
+            <div class="socials">
+                <a href="#" class="social-icon"><i class="fab fa-github"></i></a>
+                <a href="#" class="social-icon"><i class="fab fa-linkedin-in"></i></a>
+                <a href="#" class="social-icon"><i class="fas fa-envelope"></i></a>
+            </div>
+        </div>
+    </section>
+
+    <section id="about">
+        <div class="section-header">
+            <h2 class="section-title">About Me</h2>
+        </div>
+        <div class="about-grid hidden">
+            <div class="about-text">
+                <p>I am a final year ECE student with a deep passion for semiconductor physics and digital logic. My expertise bridges the gap between hardware and software. I have extensive experience in FPGA programming and circuit analysis. <br><br>
+                Currently, I am focusing on IoT automation and low-power VLSI architectures. I enjoy soldering irons as much as I enjoy writing Verilog code.</p>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span class="stat-num">20+</span>
+                    <span>Circuit Designs</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-num">08</span>
+                    <span>Certifications</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-num">12</span>
+                    <span>Prototypes</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-num">05</span>
+                    <span>Workshops</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="skills">
+        <div class="section-header">
+            <h2 class="section-title">Technical Arsenal</h2>
+        </div>
+        <div class="skills-container hidden">
+            <div class="skill-box">
+                <i class="fas fa-microchip skill-icon"></i>
+                <h3>Embedded Systems</h3>
+                <p>Arduino, Raspberry Pi, ARM Cortex, Microcontrollers, UART/I2C/SPI Protocols.</p>
+                <button class="read-more">View Details</button>
+            </div>
+            <div class="skill-box">
+                <i class="fas fa-wave-square skill-icon"></i>
+                <h3>Signal Processing</h3>
+                <p>MATLAB, Simulink, DSP, Image Processing, Frequency Analysis.</p>
+                <button class="read-more">View Details</button>
+            </div>
+            <div class="skill-box">
+                <i class="fas fa-memory skill-icon"></i>
+                <h3>VLSI & FPGA</h3>
+                <p>Verilog, VHDL, Xilinx Vivado, CMOS Layout, Digital Logic Design.</p>
+                <button class="read-more">View Details</button>
+            </div>
+            <div class="skill-box">
+                <i class="fas fa-broadcast-tower skill-icon"></i>
+                <h3>IoT & Networking</h3>
+                <p>Wireless Sensor Networks, 5G Basics, ESP8266, Zigbee, MQTT.</p>
+                <button class="read-more">View Details</button>
+            </div>
+        </div>
+    </section>
+
+    <section id="projects">
+        <div class="section-header">
+            <h2 class="section-title">Projects</h2>
+        </div>
+        <div class="project-grid hidden">
+            <div class="project-card">
+                <div class="p-img">
+                    <img src="images/download (1).jpg" alt="PCB">
+                </div>
+                <div class="p-info">
+                    <h3>Smart Home Automation PCB</h3>
+                    <p>Designed a custom PCB using Eagle CAD for a home automation node controlling lights and fans via WiFi (ESP32).</p>
+                    <a href="#" class="read-more">Read More</a>
+                </div>
+            </div>
+            <div class="project-card">
+                <div class="p-img">
+                    <img src="https://images.unsplash.com/photo-1518770660439-4636190af475?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="FPGA">
+                </div>
+                <div class="p-info">
+                    <h3>FPGA Traffic Controller</h3>
+                    <p>Implemented a 4-way traffic light controller using Verilog HDL on a Xilinx Spartan-6 FPGA board.</p>
+                    <a href="#" class="read-more">Read More</a>
+                </div>
+            </div>
+            <div class="project-card">
+                <div class="p-img">
+                    <img src="images/download.jpg" alt="Antenna">
+                </div>
+                <div class="p-info">
+                    <h3>5G Antenna Simulation</h3>
+                    <p>Simulated a Microstrip Patch Antenna operating at 28GHz for 5G applications using HFSS.</p>
+                    <a href="#" class="read-more">Read More</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="contact">
+        <div class="section-header">
+            <h2 class="section-title">Contact</h2>
+        </div>
+        <div class="contact-wrapper hidden">
+            <div class="contact-details">
+                <div class="c-item">
+                    <i class="fas fa-phone-alt"></i>
+                    <div>
+                        <h4>Call Me</h4>
+                        <p style="color:#aaa">+91 7989004552 </p>
+                    </div>
+                </div>
+                <div class="c-item">
+                    <i class="fas fa-envelope-open"></i>
+                    <div>
+                        <h4>Email</h4>
+                        <p style="color:#aaa">chennakesava@gmail.com.com</p>
+                    </div>
+                </div>
+                <div class="c-item">
+                    <i class="fas fa-map-marked"></i>
+                    <div>
+                        <h4>Location</h4>
+                        <p style="color:#aaa">Hyderabad, India</p>
+                    </div>
+                </div>
+            </div>
+
+            <form class="contact-form">
+                <div class="form-group">
+                    <input type="text" class="form-control" placeholder="Your Name" required>
+                </div>
+                <div class="form-group">
+                    <input type="email" class="form-control" placeholder="Your Email" required>
+                </div>
+                <div class="form-group">
+                    <textarea class="form-control" rows="5" placeholder="Message"></textarea>
+                </div>
+                <button type="submit" class="btn" style="width: 100%;">Transmit Message</button>
+            </form>
+        </div>
+    </section>
+
+    <footer>
+        <p>Copyright © 2026 ECE Professional Portfolio | Built with &lt;/&gt; and Soldering Iron</p>
+    </footer>
+
+    <script>
+        // --- 3D PARTICLE WAVE ANIMATION ---
+        const canvas = document.getElementById('waveCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        let particles = [];
+        
+        class Particle {
+            constructor(x, y, i) {
+                this.x = x;
+                this.y = y;
+                this.i = i;
+                this.baseY = y;
+                this.size = Math.random() * 2 + 1;
+                this.speed = 0.05; // Oscillation speed
+                this.offset = i * 0.1; // Phase shift
+            }
+            update() {
+                // Sine wave motion
+                this.y = this.baseY + Math.sin(Date.now() * 0.002 + this.offset) * 30;
+                
+                // Draw
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = this.i % 2 === 0 ? '#00f3ff' : '#ffbd00'; // Alternating Blue/Amber
+                ctx.fill();
+            }
+        }
+
+        function initParticles() {
+            particles = [];
+            const count = 150;
+            for(let i = 0; i < count; i++) {
+                // Create 3 rows of waves
+                particles.push(new Particle(i * (canvas.width/count), canvas.height * 0.3, i));
+                particles.push(new Particle(i * (canvas.width/count), canvas.height * 0.5, i + 50));
+                particles.push(new Particle(i * (canvas.width/count), canvas.height * 0.7, i + 100));
+            }
+        }
+
+        function animate() {
+            ctx.fillStyle = 'rgba(5, 5, 8, 0.1)'; // Trail effect
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            particles.forEach(p => p.update());
+            
+            // Connect nearby particles with lines to simulate signals
+            for(let i=0; i<particles.length; i++){
+                 for(let j=i; j<particles.length; j++){
+                     let dx = particles[i].x - particles[j].x;
+                     let dy = particles[i].y - particles[j].y;
+                     let distance = Math.sqrt(dx*dx + dy*dy);
+                     
+                     if (distance < 50) {
+                         ctx.beginPath();
+                         ctx.strokeStyle = `rgba(0, 243, 255, ${0.2 - distance/250})`;
+                         ctx.lineWidth = 1;
+                         ctx.moveTo(particles[i].x, particles[i].y);
+                         ctx.lineTo(particles[j].x, particles[j].y);
+                         ctx.stroke();
+                     }
+                 }
+            }
+            requestAnimationFrame(animate);
+        }
+
+        initParticles();
+        animate();
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            initParticles();
+        });
+
+        // --- 3D TILT LOGIC ---
+        const tiltCard = document.getElementById('tiltCard');
+        document.addEventListener('mousemove', (e) => {
+            const x = (window.innerWidth / 2 - e.pageX) / 20;
+            const y = (window.innerHeight / 2 - e.pageY) / 20;
+            if(tiltCard) tiltCard.style.transform = `rotateY(${x}deg) rotateX(${y}deg)`;
+        });
+
+        // --- SCROLL REVEAL ---
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if(entry.isIntersecting) {
+                    entry.target.classList.add('show');
+                }
+            });
+        });
+        document.querySelectorAll('.hidden').forEach(el => observer.observe(el));
+    </script>
+</body>
+</html>
